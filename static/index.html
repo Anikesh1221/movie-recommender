@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Movie Recommender</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="wall" aria-hidden="true"></div>
+  <div class="shade"></div>
+
+  <main>
+    <h1>Aaj raat kya dekhein?</h1>
+    <p class="sub">Ek pasandida movie batao, hum waisi 5 aur dhoondh denge.</p>
+
+    <form id="form">
+      <input id="search" list="titles" placeholder="Movie ka naam likho" aria-label="Movie ka naam" autocomplete="off" required>
+      <datalist id="titles"></datalist>
+      <button>Recommend</button>
+    </form>
+
+    <p id="status" role="status"></p>
+    <section id="results"></section>
+  </main>
+  <script src="/static/script.js"></script>
+</body>
+</html>
