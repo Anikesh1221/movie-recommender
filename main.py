@@ -1,23 +1,23 @@
 import os, pickle
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from dotenv import load_dotenv
+
 import pandas as pd
 import requests
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 BASE = Path(__file__).parent
-load_dotenv(Path(__file__).parent / ".env")
+load_dotenv(BASE / ".env")
 API_KEY = os.getenv("TMDB_API_KEY", "")
-session = requests.Session()
 cache = {}
 
 with open(BASE / "movies_dict.pkl", "rb") as f:
     movies = pd.DataFrame(pickle.load(f)).reset_index(drop=True)
-with open(BASE / "similarity.pkl", "rb") as f:
-    similarity = pickle.load(f)
+with open(BASE / "neighbors.pkl", "rb") as f:
+    neighbors = pickle.load(f)
 
 app = FastAPI()
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
@@ -44,7 +44,7 @@ def details(i):
     movie_id = int(row["movie_id"])
     if movie_id not in cache:
         data = tmdb(f"movie/{movie_id}")
-        if not data:  # fail hua to cache mat karo
+        if not data:
             return {"title": row["title"], "poster": None, "year": "", "rating": None}
         cache[movie_id] = {
             "poster": img(data.get("poster_path")),
@@ -74,8 +74,5 @@ def recommend(title: str):
     matches = movies.index[movies["title"].str.lower() == title.strip().lower()]
     if len(matches) == 0:
         raise HTTPException(404, "Movie nahi mili. List se select karo.")
-    idx = matches[0]
-    ranked = sorted(enumerate(similarity[idx]), key=lambda x: x[1], reverse=True)
-    top = [i for i, _ in ranked if i != idx][:5]
     with ThreadPoolExecutor(5) as pool:
-        return list(pool.map(details, top))
+        return list(pool.map(details, neighbors[matches[0]]))
